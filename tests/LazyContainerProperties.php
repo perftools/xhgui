@@ -11,6 +11,7 @@ use Slim\Http\Environment;
 use Slim\Http\Request;
 use Slim\Http\Response;
 use Slim\Views\Twig;
+use XHGui\AppContainer;
 use XHGui\Application;
 use XHGui\Controller;
 use XHGui\RequestProxy;
@@ -23,7 +24,7 @@ trait LazyContainerProperties
 {
     use LazyPropertiesTrait;
 
-    /** @var Application */
+    /** @var AppContainer */
     protected $di;
     /** @var Controller\ImportController */
     protected $import;
@@ -75,9 +76,10 @@ trait LazyContainerProperties
         ]);
     }
 
-    protected function getDi()
+    protected function getDi(): AppContainer
     {
-        $di = new Application();
+        $app = new Application();
+        $di = $app->getContainer();
 
         // Use a test databases
         // TODO: do the same for PDO. currently PDO uses DSN syntax and has too many variations
@@ -98,7 +100,7 @@ trait LazyContainerProperties
             }
         });
 
-        $di->boot();
+        $app->boot();
 
         return $di;
     }
