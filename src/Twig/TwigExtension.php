@@ -2,20 +2,20 @@
 
 namespace XHGui\Twig;
 
-use Slim\Http\Request;
-use Slim\Router;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
+use XHGui\Routing\UrlGenerator;
 
 class TwigExtension extends AbstractExtension
 {
-    private string $basePath;
     private string $pathPrefix;
 
-    public function __construct(private Router $router, Request $request, ?string $pathPrefix)
-    {
-        $this->basePath = $request->getUri()->getBasePath();
+    public function __construct(
+        private UrlGenerator $urlGenerator,
+        private string $basePath,
+        ?string $pathPrefix,
+    ) {
         $this->pathPrefix = rtrim($this->buildPathPrefix($this->basePath, $pathPrefix), '/');
     }
 
@@ -70,7 +70,7 @@ class TwigExtension extends AbstractExtension
             $query = '?' . http_build_query($queryargs);
         }
 
-        $url = $this->router->urlFor($name);
+        $url = $this->urlGenerator->urlFor($name);
 
         // Remove basePath from url
         if ($this->basePath && str_starts_with($url, $this->basePath)) {

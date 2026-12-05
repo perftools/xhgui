@@ -12,6 +12,7 @@ use Slim\Http\Uri;
 use Slim\Views\Twig;
 use XHGui\RequestProxy;
 use XHGui\ResponseProxy;
+use XHGui\Routing\RouterUrlGenerator;
 use XHGui\Twig\TwigExtension;
 
 class SlimProvider implements ServiceProviderInterface
@@ -57,12 +58,15 @@ class SlimProvider implements ServiceProviderInterface
             return new Flash\Messages($storage);
         };
 
+        $container['url.generator'] = static fn(SlimContainer $container) => new RouterUrlGenerator($container->get('router'));
+        $container['app.base_path'] = static fn(SlimContainer $container) => $container->get('request')->getUri()->getBasePath();
+
         $container[TwigExtension::class] = static function (SlimContainer $container) {
-            $router = $container->get('router');
-            $request = $container->get('request');
+            $urlGenerator = $container->get('url.generator');
+            $basePath = $container->get('app.base_path');
             $pathPrefix = $container->get('path.prefix');
 
-            return new TwigExtension($router, $request, $pathPrefix);
+            return new TwigExtension($urlGenerator, $basePath, $pathPrefix);
         };
 
         $container[Uri::class] = static function (SlimContainer $container) {
