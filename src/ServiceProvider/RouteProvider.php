@@ -5,6 +5,7 @@ namespace XHGui\ServiceProvider;
 use Pimple\Container;
 use Pimple\ServiceProviderInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Slim\App;
 use XHGui\Controller;
 use XHGui\RequestProxy as Request;
@@ -20,15 +21,12 @@ class RouteProvider implements ServiceProviderInterface
     private function registerRoutes(Container $di, App $app): void
     {
         /**
-         * Wrap Request with RequestProxy and pass PSR-7 ResponseInterface
+         * Wrap PSR-7 ServerRequestInterface with RequestProxy and forward PSR-7 ResponseInterface
          */
-        $wrap = static fn($handler) => function () use ($handler, $di, $app): ResponseInterface {
-            $container = $app->getContainer();
-            $request = $container->get('request.proxy');
-            $response = $container->get('response');
-
-            return $handler($di, $request, $response);
-        };
+        $wrap = static fn(callable $handler) =>
+            function (ServerRequestInterface $request, ResponseInterface $response) use ($handler, $di): ResponseInterface {
+                return $handler($di, new Request($request), $response);
+            };
 
         // Profile Runs routes
         $app->get('/', $wrap(function ($di, Request $request, ResponseInterface $response): ResponseInterface {

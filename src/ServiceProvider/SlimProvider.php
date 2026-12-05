@@ -79,7 +79,5 @@ class SlimProvider implements ServiceProviderInterface
 
             return Uri::createFromEnvironment($env);
         };
-
-        $container['request.proxy'] = static fn(SlimContainer $container) => new RequestProxy($container['request']);
     }
 }
