@@ -5,8 +5,6 @@ namespace XHGui\ServiceProvider;
 use Pimple\Container;
 use Pimple\ServiceProviderInterface;
 use Slim\App;
-use Slim\Container as SlimContainer;
-use Slim\Http\Uri;
 use XHGui\Routing\RouterUrlGenerator;
 use XHGui\Util;
 
@@ -17,15 +15,12 @@ class SlimProvider implements ServiceProviderInterface
      */
     public function register(Container $c): void
     {
-        $c['app'] = function ($c) {
+        $c['app'] = static function ($c) {
             if ($c['config']['timezone']) {
                 date_default_timezone_set($c['config']['timezone']);
             }
 
-            $app = new App($c['config']);
-            $this->registerSlimContainer($app->getContainer());
-
-            return $app;
+            return new App($c['config']);
         };
 
         $c['environment'] = static fn() => $_SERVER;
@@ -33,14 +28,5 @@ class SlimProvider implements ServiceProviderInterface
             $container['app']->getContainer()->get('router')
         );
         $c['app.base_path'] = static fn(Container $container) => Util::getBasePath($container['environment']);
-    }
-
-    private function registerSlimContainer(SlimContainer $container): void
-    {
-        $container[Uri::class] = static function (SlimContainer $container) {
-            $env = $container->get('environment');
-
-            return Uri::createFromEnvironment($env);
-        };
     }
 }
