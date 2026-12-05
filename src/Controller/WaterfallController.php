@@ -2,7 +2,7 @@
 
 namespace XHGui\Controller;
 
-use Slim\App;
+use Psr\Container\ContainerInterface;
 use XHGui\AbstractController;
 use XHGui\Options\SearchOptions;
 use XHGui\Profile;
@@ -11,9 +11,9 @@ use XHGui\Searcher\SearcherInterface;
 
 class WaterfallController extends AbstractController
 {
-    public function __construct(App $app, protected SearcherInterface $searcher)
+    public function __construct(ContainerInterface $container, protected SearcherInterface $searcher)
     {
-        parent::__construct($app);
+        parent::__construct($container);
     }
 
     public function index($request): void

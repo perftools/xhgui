@@ -4,7 +4,6 @@ namespace XHGui\ServiceProvider;
 
 use Pimple\Container;
 use Pimple\ServiceProviderInterface;
-use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Container as SlimContainer;
 use Slim\Flash;
@@ -32,43 +31,52 @@ class SlimProvider implements ServiceProviderInterface
 
             return $app;
         };
-    }
 
-    private function registerSlimContainer(ContainerInterface $container): void
-    {
-        $container['view.class'] = Twig::class;
-        $container['view'] = static function (SlimContainer $container) {
-            $view = new $container['view.class']($container['template_dir'], [
-                'cache' => $container['cache_dir'],
+        $c['view.class'] = Twig::class;
+        $c['view'] = static function (Container $container) {
+            $config = $container['config'];
+            $view = new $container['view.class']($config['template_dir'], [
+                'cache' => $config['cache_dir'],
             ]);
 
             $view->addExtension($container[TwigExtension::class]);
 
             // set global variables to templates
-            $view['date_format'] = $container['date.format'];
+            $view['date_format'] = $config['date.format'];
 
             return $view;
         };
 
         // Having "null" here will make use of $_SESSION
-        $container['flash.storage'] = null;
-        $container['flash'] = static function ($container) {
+        $c['flash.storage'] = null;
+        $c['flash'] = static function (Container $container) {
             $storage = $container['flash.storage'];
 
             return new Flash\Messages($storage);
         };
 
-        $container['url.generator'] = static fn(SlimContainer $container) => new RouterUrlGenerator($container->get('router'));
-        $container['app.base_path'] = static fn(SlimContainer $container) => $container->get('request')->getUri()->getBasePath();
+        $c['url.generator'] = static fn(Container $container) => new RouterUrlGenerator(
+            $container['app']->getContainer()->get('router')
+        );
+        $c['app.base_path'] = static fn(Container $container) => $container['app']->getContainer()
+            ->get('request')
+            ->getUri()
+            ->getBasePath();
 
-        $container[TwigExtension::class] = static function (SlimContainer $container) {
-            $urlGenerator = $container->get('url.generator');
-            $basePath = $container->get('app.base_path');
-            $pathPrefix = $container->get('path.prefix');
+        $c[TwigExtension::class] = static function (Container $container) {
+            $urlGenerator = $container['url.generator'];
+            $basePath = $container['app.base_path'];
+            $pathPrefix = $container['config']['path.prefix'];
 
             return new TwigExtension($urlGenerator, $basePath, $pathPrefix);
         };
 
+        $c['response'] = static fn(Container $container) => $container['app']->getContainer()->get('response');
+        $c['response.proxy'] = static fn(Container $container) => $container['app']->getContainer()->get('response.proxy');
+    }
+
+    private function registerSlimContainer(SlimContainer $container): void
+    {
         $container[Uri::class] = static function (SlimContainer $container) {
             $env = $container->get('environment');
 

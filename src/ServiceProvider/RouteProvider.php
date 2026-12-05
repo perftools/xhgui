@@ -222,11 +222,11 @@ class RouteProvider implements ServiceProviderInterface
 
     private function registerControllers(Container $app): void
     {
-        $app[Controller\WatchController::class] = $app->factory(static fn($app) => new Controller\WatchController($app['app'], $app['searcher']));
-        $app[Controller\RunController::class] = $app->factory(static fn($app) => new Controller\RunController($app['app'], $app['searcher']));
-        $app[Controller\CustomController::class] = $app->factory(static fn($app) => new Controller\CustomController($app['app'], $app['searcher']));
-        $app[Controller\WaterfallController::class] = $app->factory(static fn($app) => new Controller\WaterfallController($app['app'], $app['searcher']));
-        $app[Controller\ImportController::class] = $app->factory(static fn($app) => new Controller\ImportController($app['app'], $app['saver'], $app['config']['upload.token']));
-        $app[Controller\MetricsController::class] = $app->factory(static fn($app) => new Controller\MetricsController($app['app'], $app['searcher']));
+        $app[Controller\WatchController::class] = $app->factory(static fn($app) => new Controller\WatchController($app, $app['searcher']));
+        $app[Controller\RunController::class] = $app->factory(static fn($app) => new Controller\RunController($app, $app['searcher']));
+        $app[Controller\CustomController::class] = $app->factory(static fn($app) => new Controller\CustomController($app, $app['searcher']));
+        $app[Controller\WaterfallController::class] = $app->factory(static fn($app) => new Controller\WaterfallController($app, $app['searcher']));
+        $app[Controller\ImportController::class] = $app->factory(static fn($app) => new Controller\ImportController($app, $app['saver'], $app['config']['upload.token']));
+        $app[Controller\MetricsController::class] = $app->factory(static fn($app) => new Controller\MetricsController($app, $app['searcher']));
     }
 }

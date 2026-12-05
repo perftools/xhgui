@@ -85,20 +85,17 @@ trait LazyContainerProperties
         // TODO: do the same for PDO. currently PDO uses DSN syntax and has too many variations
         $di['mongodb.database'] = 'test_xhgui';
 
-        /** @var \Slim\Container $container */
-        $container = $di['app']->getContainer();
-        $container->register(new class($this) implements ServiceProviderInterface {
-            public function __construct(private $ctx)
-            {
-            }
-
+        $di->register(new class implements ServiceProviderInterface {
             public function register(Container $container): void
             {
                 $container['view.class'] = TwigView::class;
                 $container['flash.storage'] = [];
-                $container['environment'] = (fn() => $this->ctx->getEnv());
             }
         });
+
+        /** @var \Slim\Container $container */
+        $container = $di['app']->getContainer();
+        $container['environment'] = (fn() => $this->getEnv());
 
         $app->boot();
 
@@ -122,7 +119,7 @@ trait LazyContainerProperties
 
     protected function getExt()
     {
-        return $this->app->getContainer()[TwigExtension::class];
+        return $this->di[TwigExtension::class];
     }
 
     protected function getImport()
@@ -167,7 +164,7 @@ trait LazyContainerProperties
 
     protected function getView(): Twig
     {
-        return $this->di['app']->getContainer()->get('view');
+        return $this->di['view'];
     }
 
     protected function getWatches()

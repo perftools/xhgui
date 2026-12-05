@@ -2,7 +2,7 @@
 
 namespace XHGui\Controller;
 
-use Slim\App;
+use Psr\Container\ContainerInterface;
 use XHGui\AbstractController;
 use XHGui\Exception\NotImplementedException;
 use XHGui\RequestProxy as Request;
@@ -10,9 +10,9 @@ use XHGui\Searcher\SearcherInterface;
 
 class CustomController extends AbstractController
 {
-    public function __construct(App $app, protected SearcherInterface $searcher)
+    public function __construct(ContainerInterface $container, protected SearcherInterface $searcher)
     {
-        parent::__construct($app);
+        parent::__construct($container);
     }
 
     public function get(): void

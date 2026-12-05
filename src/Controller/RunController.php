@@ -3,7 +3,7 @@
 namespace XHGui\Controller;
 
 use Exception;
-use Slim\App;
+use Psr\Container\ContainerInterface;
 use XHGui\AbstractController;
 use XHGui\Options\SearchOptions;
 use XHGui\RequestProxy as Request;
@@ -16,9 +16,9 @@ class RunController extends AbstractController
      */
     private const FILTER_ARGUMENT_NAME = 'filter';
 
-    public function __construct(App $app, private SearcherInterface $searcher)
+    public function __construct(ContainerInterface $container, private SearcherInterface $searcher)
     {
-        parent::__construct($app);
+        parent::__construct($container);
     }
 
     public function index(Request $request): void

@@ -4,16 +4,16 @@ namespace XHGui\Controller;
 
 use Exception;
 use InvalidArgumentException;
-use Slim\App;
+use Psr\Container\ContainerInterface;
 use XHGui\AbstractController;
 use XHGui\RequestProxy as Request;
 use XHGui\Saver\SaverInterface;
 
 class ImportController extends AbstractController
 {
-    public function __construct(App $app, private SaverInterface $saver, private string $token)
+    public function __construct(ContainerInterface $container, private SaverInterface $saver, private string $token)
     {
-        parent::__construct($app);
+        parent::__construct($container);
     }
 
     public function import(Request $request)
