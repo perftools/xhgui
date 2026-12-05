@@ -18,6 +18,7 @@ class Application
         $container->register(new ServiceProvider\PdoStorageProvider());
         $container->register(new ServiceProvider\MongoStorageProvider());
         $container->register(new ServiceProvider\SlimProvider());
+        $container->register(new ServiceProvider\ViewProvider());
     }
 
     public function run(): void

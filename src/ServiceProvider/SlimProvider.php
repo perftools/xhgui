@@ -6,13 +6,8 @@ use Pimple\Container;
 use Pimple\ServiceProviderInterface;
 use Slim\App;
 use Slim\Container as SlimContainer;
-use Slim\Flash;
 use Slim\Http\Uri;
-use Slim\Views\Twig;
-use XHGui\RequestProxy;
-use XHGui\ResponseProxy;
 use XHGui\Routing\RouterUrlGenerator;
-use XHGui\Twig\TwigExtension;
 use XHGui\Util;
 
 class SlimProvider implements ServiceProviderInterface
@@ -33,42 +28,11 @@ class SlimProvider implements ServiceProviderInterface
             return $app;
         };
 
-        $c['view.class'] = Twig::class;
-        $c['view'] = static function (Container $container) {
-            $config = $container['config'];
-            $view = new $container['view.class']($config['template_dir'], [
-                'cache' => $config['cache_dir'],
-            ]);
-
-            $view->addExtension($container[TwigExtension::class]);
-
-            // set global variables to templates
-            $view['date_format'] = $config['date.format'];
-
-            return $view;
-        };
-
-        // Having "null" here will make use of $_SESSION
-        $c['flash.storage'] = null;
-        $c['flash'] = static function (Container $container) {
-            $storage = $container['flash.storage'];
-
-            return new Flash\Messages($storage);
-        };
-
         $c['environment'] = static fn() => $_SERVER;
         $c['url.generator'] = static fn(Container $container) => new RouterUrlGenerator(
             $container['app']->getContainer()->get('router')
         );
         $c['app.base_path'] = static fn(Container $container) => Util::getBasePath($container['environment']);
-
-        $c[TwigExtension::class] = static function (Container $container) {
-            $urlGenerator = $container['url.generator'];
-            $basePath = $container['app.base_path'];
-            $pathPrefix = $container['config']['path.prefix'];
-
-            return new TwigExtension($urlGenerator, $basePath, $pathPrefix);
-        };
     }
 
     private function registerSlimContainer(SlimContainer $container): void
