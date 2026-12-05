@@ -70,9 +70,6 @@ class SlimProvider implements ServiceProviderInterface
 
             return new TwigExtension($urlGenerator, $basePath, $pathPrefix);
         };
-
-        $c['response'] = static fn(Container $container) => $container['app']->getContainer()->get('response');
-        $c['response.proxy'] = static fn(Container $container) => $container['app']->getContainer()->get('response.proxy');
     }
 
     private function registerSlimContainer(SlimContainer $container): void
@@ -84,13 +81,5 @@ class SlimProvider implements ServiceProviderInterface
         };
 
         $container['request.proxy'] = static fn(SlimContainer $container) => new RequestProxy($container['request']);
-        $container['response.proxy'] = static fn(SlimContainer $container) => new ResponseProxy($container['response']);
-
-        $container['response.final'] = static function (SlimContainer $container) {
-            /** @var ResponseProxy $response */
-            $response = $container['response.proxy'];
-
-            return $response->getResponse();
-        };
     }
 }

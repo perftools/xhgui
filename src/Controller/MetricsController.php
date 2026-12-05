@@ -3,6 +3,7 @@
 namespace XHGui\Controller;
 
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\Searcher\SearcherInterface;
 
@@ -13,7 +14,7 @@ class MetricsController extends AbstractController
         parent::__construct($container);
     }
 
-    public function metrics()
+    public function metrics(ResponseInterface $response): ResponseInterface
     {
         $stats = $this->searcher->stats();
 
@@ -29,6 +30,8 @@ class MetricsController extends AbstractController
         $body .= "# TYPE xhgui_latest_profile_seconds gauge\n";
         $body .= sprintf("xhgui_latest_profile_seconds %0.1F\n", $stats['latest']);
 
-        return $body;
+        $response->getBody()->write($body);
+
+        return $response->withHeader('Content-Type', 'text/plain; version=0.0.4');
     }
 }

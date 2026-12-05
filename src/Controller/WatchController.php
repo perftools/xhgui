@@ -3,6 +3,7 @@
 namespace XHGui\Controller;
 
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\RequestProxy as Request;
 use XHGui\Searcher\SearcherInterface;
@@ -14,14 +15,14 @@ class WatchController extends AbstractController
         parent::__construct($container);
     }
 
-    public function get(): void
+    public function get(ResponseInterface $response): ResponseInterface
     {
         $watched = $this->searcher->getAllWatches();
 
-        $this->render('watch/list.twig', ['watched' => $watched]);
+        return $this->render($response, 'watch/list.twig', ['watched' => $watched]);
     }
 
-    public function post(Request $request): void
+    public function post(Request $request, ResponseInterface $response): ResponseInterface
     {
         $saved = false;
         foreach ((array)$request->post('watch') as $data) {
@@ -32,6 +33,6 @@ class WatchController extends AbstractController
             $this->flashSuccess('Watch functions updated.');
         }
 
-        $this->redirectTo('watch.list');
+        return $this->redirectTo($response, 'watch.list');
     }
 }

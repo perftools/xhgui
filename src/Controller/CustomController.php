@@ -3,6 +3,7 @@
 namespace XHGui\Controller;
 
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\Exception\NotImplementedException;
 use XHGui\RequestProxy as Request;
@@ -15,25 +16,29 @@ class CustomController extends AbstractController
         parent::__construct($container);
     }
 
-    public function get(): void
+    public function get(ResponseInterface $response): ResponseInterface
     {
-        $this->render('custom/create.twig');
+        return $this->render($response, 'custom/create.twig');
     }
 
-    public function help(Request $request): void
+    public function help(Request $request, ResponseInterface $response): ResponseInterface
     {
         if ($request->get('id')) {
             $res = $this->searcher->get($request->get('id'));
         } else {
             $res = $this->searcher->latest();
         }
-        $this->render('custom/help.twig', [
+
+        return $this->render($response, 'custom/help.twig', [
             'data' => print_r($res->toArray(), 1),
         ]);
     }
 
-    public function query($query, $retrieve)
+    public function query(Request $request, ResponseInterface $response): ResponseInterface
     {
+        $query = $request->post('query');
+        $retrieve = $request->post('retrieve');
+
         $error = [];
         $conditions = json_decode($query, true);
         if (null === $conditions) {
@@ -46,16 +51,16 @@ class CustomController extends AbstractController
         }
 
         if (count($error) > 0) {
-            return ['error' => $error];
+            return $this->renderJson($response, ['error' => $error]);
         }
 
         $perPage = $this->config('page.limit');
         try {
             $results = $this->searcher->query($conditions, $perPage, $fields);
         } catch (NotImplementedException) {
-            return ['error' => ['generic' => 'Not available for your save handler.']];
+            return $this->renderJson($response, ['error' => ['generic' => 'Not available for your save handler.']]);
         }
 
-        return $results;
+        return $this->renderJson($response, $results);
     }
 }

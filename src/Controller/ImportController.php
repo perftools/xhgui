@@ -5,6 +5,7 @@ namespace XHGui\Controller;
 use Exception;
 use InvalidArgumentException;
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\RequestProxy as Request;
 use XHGui\Saver\SaverInterface;
@@ -16,7 +17,7 @@ class ImportController extends AbstractController
         parent::__construct($container);
     }
 
-    public function import(Request $request)
+    public function import(Request $request, ResponseInterface $response): ResponseInterface
     {
         $status = 200;
         try {
@@ -30,7 +31,7 @@ class ImportController extends AbstractController
             $status = 500;
         }
 
-        return [$status, $result];
+        return $this->renderJson($response, $result, $status);
     }
 
     private function runImport(Request $request): string

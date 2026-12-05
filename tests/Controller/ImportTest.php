@@ -51,7 +51,7 @@ class ImportTest extends TestCase
         $before = $searcher->getForUrl('/things', []);
         $this->assertEmpty($before['results']);
 
-        $this->import->import($request);
+        $this->import->import($request, $this->response);
 
         $after = $searcher->getForUrl('/things', []);
         $this->assertNotEmpty($after['results']);

@@ -3,6 +3,7 @@
 namespace XHGui\Controller;
 
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\Options\SearchOptions;
 use XHGui\Profile;
@@ -16,7 +17,7 @@ class WaterfallController extends AbstractController
         parent::__construct($container);
     }
 
-    public function index($request): void
+    public function index(Request $request, ResponseInterface $response): ResponseInterface
     {
         $search = [];
         $keys = ['remote_addr', 'request_start', 'request_end'];
@@ -39,7 +40,7 @@ class WaterfallController extends AbstractController
             'direction' => $result['direction'],
         ];
 
-        $this->render('waterfall/list.twig', [
+        return $this->render($response, 'waterfall/list.twig', [
             'runs' => $result['results'],
             'search' => $search,
             'paging' => $paging,
@@ -47,7 +48,7 @@ class WaterfallController extends AbstractController
         ]);
     }
 
-    public function query(Request $request)
+    public function query(Request $request, ResponseInterface $response): ResponseInterface
     {
         $search = [];
         $keys = ['remote_addr', 'request_start', 'request_end'];
@@ -74,6 +75,6 @@ class WaterfallController extends AbstractController
             ];
         }
 
-        return $data;
+        return $this->renderJson($response, $data);
     }
 }

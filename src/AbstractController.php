@@ -14,10 +14,8 @@ abstract class AbstractController
     {
     }
 
-    protected function render(string $template, array $data = []): void
+    protected function render(ResponseInterface $response, string $template, array $data = []): ResponseInterface
     {
-        /** @var ResponseInterface $response */
-        $response = $this->container->get('response');
         /** @var Twig $renderer */
         $renderer = $this->container->get('view');
 
@@ -28,7 +26,16 @@ abstract class AbstractController
             $data['flash'] = $messages;
         }
 
-        $renderer->render($response, $template, $data);
+        return $renderer->render($response, $template, $data);
+    }
+
+    protected function renderJson(ResponseInterface $response, mixed $data, int $status = 200): ResponseInterface
+    {
+        $response->getBody()->write(json_encode($data));
+
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus($status);
     }
 
     /**
@@ -37,15 +44,16 @@ abstract class AbstractController
      * @param string $name The route name
      * @param array $params Associative array of URL parameters and replacement values
      */
-    protected function redirectTo(string $name, array $params = []): void
+    protected function redirectTo(ResponseInterface $response, string $name, array $params = []): ResponseInterface
     {
-        /** @var ResponseProxy $response */
-        $response = $this->container->get('response.proxy');
         /** @var UrlGenerator $urlGenerator */
         $urlGenerator = $this->container->get('url.generator');
 
         $url = $urlGenerator->urlFor($name, $params);
-        $response->redirect($url);
+
+        return $response
+            ->withHeader('Location', $url)
+            ->withStatus(302);
     }
 
     protected function flashSuccess(string $message): void
