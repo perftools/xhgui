@@ -6,6 +6,7 @@ use Pimple\Container;
 use Pimple\ServiceProviderInterface;
 use Slim\Flash;
 use Slim\Views\Twig;
+use Twig\Loader\FilesystemLoader;
 use XHGui\Twig\TwigExtension;
 
 class ViewProvider implements ServiceProviderInterface
@@ -15,7 +16,8 @@ class ViewProvider implements ServiceProviderInterface
         $c['view.class'] = Twig::class;
         $c['view'] = static function (Container $container) {
             $config = $container['config'];
-            $view = new $container['view.class']($config['template_dir'], [
+            $loader = new FilesystemLoader($config['template_dir']);
+            $view = new $container['view.class']($loader, [
                 'cache' => $config['cache_dir'],
             ]);
 
