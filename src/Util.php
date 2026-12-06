@@ -11,16 +11,19 @@ class Util
         $scriptName = (string)parse_url($env['SCRIPT_NAME'] ?? '', PHP_URL_PATH);
         $scriptDir = str_replace('\\', '/', dirname($scriptName));
         $requestUri = (string)parse_url('http://example.com' . ($env['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        $basePath = '';
 
         if ($scriptName !== '' && stripos($requestUri, $scriptName) === 0) {
-            return $scriptName === '/' ? '' : rtrim($scriptName, '/');
+            $basePath = $scriptName;
+        } elseif ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '' && stripos($requestUri, $scriptDir) === 0) {
+            $basePath = $scriptDir;
         }
 
-        if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '' && stripos($requestUri, $scriptDir) === 0) {
-            return rtrim($scriptDir, '/');
-        }
-
-        return '';
+        return preg_replace_callback(
+            '/(?:[^a-zA-Z0-9_\-\.~:@&=\+\$,\/;%]+|%(?![A-Fa-f0-9]{2}))/',
+            static fn(array $match): string => rawurlencode($match[0]),
+            rtrim($basePath, '/')
+        );
     }
 
     /**
