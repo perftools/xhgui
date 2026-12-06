@@ -36,7 +36,7 @@ RUN set -x \
 		$PHP_INI_DIR/php-fpm.conf \
 	&& POOL_CONFIG=$PHP_INI_DIR/php-fpm.d/www.conf \
 	&& sed -i \
-		-e "s#^listen\s*=.*#listen = [::]:9000#" \
+		-e "s#^listen\s*=.*#listen = 0.0.0.0:9000#" \
 		-e "s#^listen\.allowed_clients\s*=.*#;&#" \
 		-e "s#^;access\.log\s*=.*#access.log = /var/log/php/fpm.access.log#" \
 		-e "s#^;clear_env\s*=.*#clear_env = no#" \
