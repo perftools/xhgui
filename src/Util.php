@@ -2,8 +2,27 @@
 
 namespace XHGui;
 
+use ArrayAccess;
+
 class Util
 {
+    public static function getBasePath(array|ArrayAccess $env): string
+    {
+        $scriptName = (string)parse_url($env['SCRIPT_NAME'] ?? '', PHP_URL_PATH);
+        $scriptDir = str_replace('\\', '/', dirname($scriptName));
+        $requestUri = (string)parse_url('http://example.com' . ($env['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+
+        if ($scriptName !== '' && stripos($requestUri, $scriptName) === 0) {
+            return $scriptName === '/' ? '' : rtrim($scriptName, '/');
+        }
+
+        if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '' && stripos($requestUri, $scriptDir) === 0) {
+            return rtrim($scriptDir, '/');
+        }
+
+        return '';
+    }
+
     /**
      * Returns an new ObjectId-like string, where its first 8
      * characters encode the current unix timestamp and the
