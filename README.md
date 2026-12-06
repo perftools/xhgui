@@ -124,6 +124,13 @@ This setup uses [docker-compose] to orchestrate docker containers.
 
 4. To customize xhgui, copy [`src/config.default.php`][src/config.default.php] to `config/config.php` and edit that file.
 
+Published multi-arch images are available on [GitHub Container Registry](https://ghcr.io/perftools/xhgui)
+for every push to a `*.*.x` branch and for every release:
+
+```bash
+docker pull ghcr.io/perftools/xhgui:latest
+```
+
 [docker-compose]: https://docs.docker.com/compose/
 [docker-compose.yml]: https://github.com/perftools/xhgui/raw/HEAD/docker-compose.yml
 [src/config.default.php]: https://github.com/perftools/xhgui/raw/HEAD/src/config.default.php

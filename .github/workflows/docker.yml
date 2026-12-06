@@ -18,8 +18,8 @@ on:
     types: [published]
 
 env:
-  REGISTRY: docker.io
-  IMAGE_NAME: xhgui/xhgui
+  REGISTRY: ghcr.io
+  IMAGE_NAME: perftools/xhgui
   TEST_IMAGE: xhgui
   PLATFORMS: linux/amd64,linux/arm64,linux/arm/v7
 
@@ -43,12 +43,12 @@ jobs:
       - name: Log in to the Container registry
         uses: docker/login-action@v4.8.0
         with:
-          # For docker.io tokens, see
-          # https://docs.docker.com/docker-hub/access-tokens/
-          # https://github.com/perftools/xhgui/settings/secrets/actions
+          # For GitHub Container Registry, see
+          # https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+          # https://docs.github.com/en/actions/security-guides/automatic-token-authentication-about-the-github_token
           registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.DOCKER_LOGIN }}
-          password: ${{ secrets.DOCKER_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
