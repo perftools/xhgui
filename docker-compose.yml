@@ -1,7 +1,7 @@
 services:
   xhgui:
-    # https://hub.docker.com/r/xhgui/xhgui/tags
-    image: xhgui/xhgui:latest
+    # https://ghcr.io/perftools/xhgui
+    image: ghcr.io/perftools/xhgui:latest
     restart: always
     volumes:
       - ./config:/var/www/xhgui/config
