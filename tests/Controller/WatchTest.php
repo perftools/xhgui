@@ -2,7 +2,7 @@
 
 namespace XHGui\Test\Controller;
 
-use Slim\Http\Environment;
+use Slim\Psr7\Environment;
 use XHGui\Test\TestCase;
 
 class WatchTest extends TestCase

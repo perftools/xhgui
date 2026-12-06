@@ -6,10 +6,12 @@ use LazyProperty\LazyPropertiesTrait;
 use MongoDB;
 use Pimple\Container;
 use Pimple\ServiceProviderInterface;
+use Psr\Http\Message\ResponseInterface;
 use Slim\App;
-use Slim\Http\Environment;
-use Slim\Http\Request;
-use Slim\Http\Response;
+use Slim\Psr7\Environment;
+use Slim\Psr7\Factory\ResponseFactory;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Factory\UriFactory;
 use Slim\Views\Twig;
 use XHGui\AppContainer;
 use XHGui\Application;
@@ -34,7 +36,7 @@ trait LazyContainerProperties
     protected $mongodb;
     /** @var RequestProxy */
     protected $request;
-    /** @var Response */
+    /** @var ResponseInterface */
     protected $response;
     /** @var Controller\RunController */
     protected $runs;
@@ -42,7 +44,7 @@ trait LazyContainerProperties
     protected $app;
     /** @var array */
     protected $config;
-    /** @var Environment */
+    /** @var array */
     protected $env;
     /** @var TwigExtension */
     protected $ext;
@@ -85,17 +87,18 @@ trait LazyContainerProperties
         // TODO: do the same for PDO. currently PDO uses DSN syntax and has too many variations
         $di['mongodb.database'] = 'test_xhgui';
 
-        $di->register(new class implements ServiceProviderInterface {
+        $di->register(new class($this) implements ServiceProviderInterface {
+            public function __construct(private $ctx)
+            {
+            }
+
             public function register(Container $container): void
             {
                 $container['view.class'] = TwigView::class;
                 $container['flash.storage'] = [];
+                $container['environment'] = (fn() => $this->ctx->getEnv());
             }
         });
-
-        /** @var \Slim\Container $container */
-        $container = $di['app']->getContainer();
-        $container['environment'] = (fn() => $this->getEnv());
 
         $app->boot();
 
@@ -139,12 +142,17 @@ trait LazyContainerProperties
 
     protected function getRequest(): RequestProxy
     {
-        return new RequestProxy(Request::createFromEnvironment($this->env));
+        $env = $this->env;
+        $method = $env['REQUEST_METHOD'] ?? 'GET';
+        $uri = (new UriFactory())->createFromGlobals($env);
+        $request = (new ServerRequestFactory())->createServerRequest($method, $uri, $env);
+
+        return new RequestProxy($request);
     }
 
-    protected function getResponse(): Response
+    protected function getResponse(): ResponseInterface
     {
-        return $this->di['app']->getContainer()->get('response');
+        return (new ResponseFactory())->createResponse();
     }
 
     protected function getSearcher()

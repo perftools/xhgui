@@ -2,7 +2,9 @@
 
 namespace XHGui\Test;
 
-use Slim\Http\Request;
+use Psr\Http\Message\ServerRequestInterface;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Factory\UriFactory;
 use XHGui\RequestProxy;
 use XHGui\Saver\SaverInterface;
 
@@ -35,9 +37,18 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $data;
     }
 
+    private function createServerRequest(): ServerRequestInterface
+    {
+        $env = $this->env;
+        $method = $env['REQUEST_METHOD'] ?? 'GET';
+        $uri = (new UriFactory())->createFromGlobals($env);
+
+        return (new ServerRequestFactory())->createServerRequest($method, $uri, $env);
+    }
+
     protected function createRequest(array $query): RequestProxy
     {
-        $request = Request::createFromEnvironment($this->env);
+        $request = $this->createServerRequest();
         $request = $request->withQueryParams($query);
 
         return new RequestProxy($request);
@@ -45,7 +56,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
 
     protected function createPostRequest(array $post): RequestProxy
     {
-        $request = Request::createFromEnvironment($this->env);
+        $request = $this->createServerRequest();
         $request = $request->withParsedBody($post);
 
         return new RequestProxy($request);
@@ -53,10 +64,12 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
 
     protected function createJsonPostRequest(array $data): RequestProxy
     {
-        $request = Request::createFromEnvironment($this->env);
+        $request = $this->createServerRequest();
+        $json = json_encode($data);
         $stream = $request->getBody();
-        $stream->write(json_encode($data));
+        $stream->write($json);
         $stream->rewind();
+        $request = $request->withHeader('Content-Length', (string)strlen($json));
 
         return new RequestProxy($request);
     }
