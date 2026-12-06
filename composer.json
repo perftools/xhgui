@@ -33,6 +33,7 @@
     },
     "require-dev": {
         "ocramius/lazy-property": "^2.5.0",
+        "slim/psr7": "^1.7",
         "symfony/phpunit-bridge": "^8.2"
     },
     "suggest": {
