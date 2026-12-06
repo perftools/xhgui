@@ -11,7 +11,7 @@
 
 $root = realpath(__DIR__ . '/webroot');
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$file = realpath($root . $path);
+$file = realpath($root . rawurldecode($path));
 
 if ($path !== '/' && $file !== false && is_file($file) && str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
     return false;
