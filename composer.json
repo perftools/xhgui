@@ -33,7 +33,7 @@
     },
     "require-dev": {
         "ocramius/lazy-property": "^2.5.0",
-        "symfony/phpunit-bridge": "^7.2"
+        "symfony/phpunit-bridge": "^8.2"
     },
     "suggest": {
         "ext-pdo": "Required to pdo backend."
