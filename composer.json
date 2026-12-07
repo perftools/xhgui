@@ -32,7 +32,7 @@
         "twig/twig": "^3.19"
     },
     "require-dev": {
-        "ocramius/lazy-property": "^1.0 || ~2.1.0",
+        "ocramius/lazy-property": "^2.5.0",
         "symfony/phpunit-bridge": "^7.2"
     },
     "suggest": {

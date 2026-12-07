@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9b302121501339cb577c9baa85999bec",
+    "content-hash": "0cb70c2c7a618c84ab7cc17387ae244f",
     "packages": [
         {
             "name": "alcaeus/mongo-php-adapter",
@@ -994,26 +994,26 @@
     "packages-dev": [
         {
             "name": "ocramius/lazy-property",
-            "version": "2.1.0",
+            "version": "2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Ocramius/LazyProperty.git",
-                "reference": "7294b65d31d6071cb98a3b661ba7152101a499dc"
+                "reference": "adf6ae67b45725caeefadc85a6e95855e2a735a1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Ocramius/LazyProperty/zipball/7294b65d31d6071cb98a3b661ba7152101a499dc",
-                "reference": "7294b65d31d6071cb98a3b661ba7152101a499dc",
+                "url": "https://api.github.com/repos/Ocramius/LazyProperty/zipball/adf6ae67b45725caeefadc85a6e95855e2a735a1",
+                "reference": "adf6ae67b45725caeefadc85a6e95855e2a735a1",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.4 || ^8.0"
+                "php": "~8.1.0 || ~8.2.0"
             },
             "require-dev": {
-                "doctrine/coding-standard": "^8.2.0",
-                "infection/infection": "^0.20.2",
-                "phpunit/phpunit": "^9.5.1",
-                "vimeo/psalm": "^4.4.1"
+                "doctrine/coding-standard": "^10.0.0",
+                "phpunit/phpunit": "^9.5.26",
+                "roave/infection-static-analysis-plugin": "^1.26.0",
+                "vimeo/psalm": "^5.0.0"
             },
             "type": "library",
             "autoload": {
@@ -1047,7 +1047,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Ocramius/LazyProperty/issues",
-                "source": "https://github.com/Ocramius/LazyProperty/tree/2.1.0"
+                "source": "https://github.com/Ocramius/LazyProperty/tree/2.5.0"
             },
             "funding": [
                 {
@@ -1056,7 +1056,7 @@
                 }
             ],
             "abandoned": true,
-            "time": "2021-01-17T18:21:07+00:00"
+            "time": "2022-12-01T11:54:32+00:00"
         },
         {
             "name": "symfony/phpunit-bridge",
