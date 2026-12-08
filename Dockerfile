@@ -69,7 +69,7 @@ RUN chmod -R a+rX /app
 FROM php AS build
 WORKDIR /app
 ARG COMPOSER_FLAGS="--no-interaction --ansi --no-dev"
-COPY --from=composer:2.7 /usr/bin/composer /usr/bin/
+COPY --from=composer/composer:2.7-bin /composer /usr/bin/
 
 COPY --from=source /app/composer.* ./
 COPY --from=source /app/vendor ./vendor
