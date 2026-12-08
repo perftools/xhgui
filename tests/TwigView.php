@@ -10,7 +10,7 @@ class TwigView extends Twig
     /** @var array */
     private $data;
 
-    public function render(ResponseInterface $response, $template, $data = [])
+    public function render(ResponseInterface $response, string $template, array $data = []): ResponseInterface
     {
         $this->data = $data;
 

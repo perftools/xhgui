@@ -26,14 +26,14 @@
         "alcaeus/mongo-php-adapter": "^1.2",
         "pimple/pimple": "^3.0",
         "slim/flash": "^0.4.0",
-        "slim/slim": "^3.12",
-        "slim/twig-view": "^2.5",
+        "slim/psr7": "^1.7",
+        "slim/slim": "^4.16",
+        "slim/twig-view": "^3.4",
         "symfony/options-resolver": "^6.0",
         "twig/twig": "^3.19"
     },
     "require-dev": {
         "ocramius/lazy-property": "^2.5.0",
-        "slim/psr7": "^1.7",
         "symfony/phpunit-bridge": "^8.2"
     },
     "suggest": {
