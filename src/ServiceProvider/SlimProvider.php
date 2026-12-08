@@ -8,7 +8,10 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Slim\CallableResolver;
 use Slim\Factory\AppFactory;
+use Slim\Psr7\Factory\ResponseFactory;
+use XHGui\ErrorHandler;
 use XHGui\Routing\RouterUrlGenerator;
 use XHGui\Util;
 
@@ -36,7 +39,10 @@ class SlimProvider implements ServiceProviderInterface
             });
 
             $displayErrorDetails = (bool)($c['config']['displayErrorDetails'] ?? false);
-            $app->addErrorMiddleware($displayErrorDetails, true, true);
+            $errorMiddleware = $app->addErrorMiddleware($displayErrorDetails, true, true);
+            $errorMiddleware->setDefaultErrorHandler(
+                new ErrorHandler(new CallableResolver($c), new ResponseFactory())
+            );
 
             return $app;
         };
