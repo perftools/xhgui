@@ -2,7 +2,7 @@
 
 namespace XHGui\Test\Twig;
 
-use Slim\Http\Environment;
+use Slim\Psr7\Environment;
 use XHGui\Test\TestCase;
 
 class ExtensionTest extends TestCase

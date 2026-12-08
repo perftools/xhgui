@@ -3,7 +3,8 @@
 namespace XHGui\Controller;
 
 use Exception;
-use Slim\App;
+use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface;
 use XHGui\AbstractController;
 use XHGui\Options\SearchOptions;
 use XHGui\RequestProxy as Request;
@@ -16,12 +17,12 @@ class RunController extends AbstractController
      */
     private const FILTER_ARGUMENT_NAME = 'filter';
 
-    public function __construct(App $app, private SearcherInterface $searcher)
+    public function __construct(ContainerInterface $container, private SearcherInterface $searcher)
     {
-        parent::__construct($app);
+        parent::__construct($container);
     }
 
-    public function index(Request $request): void
+    public function index(Request $request, ResponseInterface $response): ResponseInterface
     {
         $search = [];
         $keys = ['date_start', 'date_end', 'server_name', 'url'];
@@ -60,7 +61,7 @@ class RunController extends AbstractController
             'direction' => $result['direction'],
         ];
 
-        $this->render('runs/list.twig', [
+        return $this->render($response, 'runs/list.twig', [
             'paging' => $paging,
             'base_url' => 'home',
             'runs' => $result['results'],
@@ -71,7 +72,7 @@ class RunController extends AbstractController
         ]);
     }
 
-    public function view(Request $request): void
+    public function view(Request $request, ResponseInterface $response): ResponseInterface
     {
         $detailCount = $this->config('detail.count');
         $result = $this->searcher->get($request->get('id'));
@@ -99,7 +100,7 @@ class RunController extends AbstractController
             $profile = $result->sort('ewt', $result->getProfile());
         }
 
-        $this->render('runs/view.twig', [
+        return $this->render($response, 'runs/view.twig', [
             'profile' => $profile,
             'result' => $result,
             'wall_time' => $timeChart,
@@ -123,7 +124,7 @@ class RunController extends AbstractController
         return $filters;
     }
 
-    public function deleteForm(Request $request): void
+    public function deleteForm(Request $request, ResponseInterface $response): ResponseInterface
     {
         $id = $request->get('id');
         if (!is_string($id) || !strlen($id)) {
@@ -133,13 +134,13 @@ class RunController extends AbstractController
         // Get details
         $result = $this->searcher->get($id);
 
-        $this->render('runs/delete-form.twig', [
+        return $this->render($response, 'runs/delete-form.twig', [
             'run_id' => $id,
             'result' => $result,
         ]);
     }
 
-    public function deleteSubmit(Request $request): void
+    public function deleteSubmit(Request $request, ResponseInterface $response): ResponseInterface
     {
         $id = $request->post('id');
         // Don't call profilers->delete() unless $id is set,
@@ -154,24 +155,26 @@ class RunController extends AbstractController
         $this->searcher->delete($id);
 
         $this->flashSuccess('Deleted profile ' . $id);
-        $this->redirectTo('home');
+
+        return $this->redirectTo($response, 'home');
     }
 
-    public function deleteAllForm(): void
+    public function deleteAllForm(ResponseInterface $response): ResponseInterface
     {
-        $this->render('runs/delete-all-form.twig');
+        return $this->render($response, 'runs/delete-all-form.twig');
     }
 
-    public function deleteAllSubmit(): void
+    public function deleteAllSubmit(ResponseInterface $response): ResponseInterface
     {
         // Delete all profile runs.
         $this->searcher->truncate();
 
         $this->flashSuccess('Deleted all profiles');
-        $this->redirectTo('home');
+
+        return $this->redirectTo($response, 'home');
     }
 
-    public function url(Request $request): void
+    public function url(Request $request, ResponseInterface $response): ResponseInterface
     {
         $pagination = [
             'sort' => $request->get('sort'),
@@ -212,7 +215,7 @@ class RunController extends AbstractController
             'direction' => $runs['direction'],
         ];
 
-        $this->render('runs/url.twig', [
+        return $this->render($response, 'runs/url.twig', [
             'paging' => $paging,
             'base_url' => 'url.view',
             'runs' => $runs['results'],
@@ -222,7 +225,7 @@ class RunController extends AbstractController
         ]);
     }
 
-    public function compare(Request $request): void
+    public function compare(Request $request, ResponseInterface $response): ResponseInterface
     {
         $baseRun = $headRun = $candidates = $comparison = null;
         $paging = [];
@@ -260,7 +263,7 @@ class RunController extends AbstractController
             $comparison = $baseRun->compare($headRun);
         }
 
-        $this->render('runs/compare.twig', [
+        return $this->render($response, 'runs/compare.twig', [
             'base_url' => 'run.compare',
             'base_run' => $baseRun,
             'head_run' => $headRun,
@@ -275,7 +278,7 @@ class RunController extends AbstractController
         ]);
     }
 
-    public function symbol(Request $request): void
+    public function symbol(Request $request, ResponseInterface $response): ResponseInterface
     {
         $id = $request->get('id');
         $symbol = $request->get('symbol');
@@ -284,7 +287,7 @@ class RunController extends AbstractController
         $profile->calculateSelf();
         [$parents, $current, $children] = $profile->getRelatives($symbol);
 
-        $this->render('runs/symbol.twig', [
+        return $this->render($response, 'runs/symbol.twig', [
             'symbol' => $symbol,
             'id' => $id,
             'main' => $profile->get('main()'),
@@ -294,7 +297,7 @@ class RunController extends AbstractController
         ]);
     }
 
-    public function symbolShort(Request $request): void
+    public function symbolShort(Request $request, ResponseInterface $response): ResponseInterface
     {
         $id = $request->get('id');
         $threshold = $request->get('threshold');
@@ -305,7 +308,7 @@ class RunController extends AbstractController
         $profile->calculateSelf();
         [$parents, $current, $children] = $profile->getRelatives($symbol, $metric, $threshold);
 
-        $this->render('runs/symbol-short.twig', [
+        return $this->render($response, 'runs/symbol-short.twig', [
             'symbol' => $symbol,
             'id' => $id,
             'main' => $profile->get('main()'),
@@ -315,30 +318,30 @@ class RunController extends AbstractController
         ]);
     }
 
-    public function callgraph(Request $request): void
+    public function callgraph(Request $request, ResponseInterface $response): ResponseInterface
     {
         $profile = $this->searcher->get($request->get('id'));
 
-        $this->render('runs/callgraph.twig', [
+        return $this->render($response, 'runs/callgraph.twig', [
             'profile' => $profile,
         ]);
     }
 
-    public function callgraphData(Request $request)
+    public function callgraphData(Request $request, ResponseInterface $response): ResponseInterface
     {
         $profile = $this->searcher->get($request->get('id'));
         $metric = $request->get('metric') ?: 'wt';
         $threshold = (float)$request->get('threshold') ?: 0.01;
 
-        return $profile->getCallgraph($metric, $threshold);
+        return $this->renderJson($response, $profile->getCallgraph($metric, $threshold));
     }
 
-    public function callgraphDataDot(Request $request)
+    public function callgraphDataDot(Request $request, ResponseInterface $response): ResponseInterface
     {
         $profile = $this->searcher->get($request->get('id'));
         $metric = $request->get('metric') ?: 'wt';
         $threshold = (float)$request->get('threshold') ?: 0.01;
 
-        return $profile->getCallgraphNodes($metric, $threshold);
+        return $this->renderJson($response, $profile->getCallgraphNodes($metric, $threshold));
     }
 }

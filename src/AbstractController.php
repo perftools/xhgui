@@ -2,37 +2,40 @@
 
 namespace XHGui;
 
+use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
-use Slim\App;
 use Slim\Flash;
-use Slim\Router;
 use Slim\Views\Twig;
+use XHGui\Routing\UrlGenerator;
 
 abstract class AbstractController
 {
-    protected App $app;
-
-    public function __construct(App $app)
+    public function __construct(protected ContainerInterface $container)
     {
-        $this->app = $app;
     }
 
-    protected function render(string $template, array $data = []): void
+    protected function render(ResponseInterface $response, string $template, array $data = []): ResponseInterface
     {
-        $container = $this->app->getContainer();
-        /** @var ResponseInterface $response */
-        $response = $container->get('response');
         /** @var Twig $renderer */
-        $renderer = $container->get('view');
+        $renderer = $this->container->get('view');
 
         if (!isset($data['flash'])) {
             /** @var Flash\Messages $flash */
-            $flash = $this->app->getContainer()->get('flash');
+            $flash = $this->container->get('flash');
             $messages = $flash->getMessages();
             $data['flash'] = $messages;
         }
 
-        $renderer->render($response, $template, $data);
+        return $renderer->render($response, $template, $data);
+    }
+
+    protected function renderJson(ResponseInterface $response, mixed $data, int $status = 200): ResponseInterface
+    {
+        $response->getBody()->write(json_encode($data));
+
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus($status);
     }
 
     /**
@@ -41,27 +44,27 @@ abstract class AbstractController
      * @param string $name The route name
      * @param array $params Associative array of URL parameters and replacement values
      */
-    protected function redirectTo(string $name, array $params = []): void
+    protected function redirectTo(ResponseInterface $response, string $name, array $params = []): ResponseInterface
     {
-        $container = $this->app->getContainer();
-        /** @var ResponseProxy $response */
-        $response = $container->get('response.proxy');
-        /** @var Router $router */
-        $router = $container->get('router');
+        /** @var UrlGenerator $urlGenerator */
+        $urlGenerator = $this->container->get('url.generator');
 
-        $url = $router->pathFor($name, $params);
-        $response->redirect($url);
+        $url = $urlGenerator->urlFor($name, $params);
+
+        return $response
+            ->withHeader('Location', $url)
+            ->withStatus(302);
     }
 
     protected function flashSuccess(string $message): void
     {
         /** @var Flash\Messages $flash */
-        $flash = $this->app->getContainer()->get('flash');
+        $flash = $this->container->get('flash');
         $flash->addMessage('success', $message);
     }
 
     protected function config(string $key)
     {
-        return $this->app->getContainer()->get($key);
+        return $this->container->get('config')[$key];
     }
 }

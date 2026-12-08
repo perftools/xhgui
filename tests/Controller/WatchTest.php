@@ -2,7 +2,7 @@
 
 namespace XHGui\Test\Controller;
 
-use Slim\Http\Environment;
+use Slim\Psr7\Environment;
 use XHGui\Test\TestCase;
 
 class WatchTest extends TestCase
@@ -21,7 +21,7 @@ class WatchTest extends TestCase
     public function testGet(): void
     {
         $this->searcher->truncateWatches();
-        $this->watches->get();
+        $this->watches->get($this->response);
         $result = $this->view->all();
         $this->assertEquals([], $result['watched']);
     }
@@ -36,7 +36,7 @@ class WatchTest extends TestCase
             ],
         ]);
 
-        $this->watches->post($request);
+        $this->watches->post($request, $this->response);
         $result = $this->searcher->getAllWatches();
 
         $this->assertCount(2, $result);
@@ -55,7 +55,7 @@ class WatchTest extends TestCase
                 ['name' => 'strpos', '_id' => $saved[0]['_id']],
             ],
         ]);
-        $this->watches->post($request);
+        $this->watches->post($request, $this->response);
         $result = $searcher->getAllWatches();
 
         $this->assertCount(1, $result);
@@ -74,7 +74,7 @@ class WatchTest extends TestCase
             ],
         ]);
 
-        $this->watches->post($request);
+        $this->watches->post($request, $this->response);
         $result = $this->searcher->getAllWatches();
 
         $this->assertCount(0, $result);

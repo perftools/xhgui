@@ -2,39 +2,50 @@
 
 namespace XHGui;
 
-use Slim\Http\Request;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * Class making it convenient to access request parameters
  */
 class RequestProxy
 {
-    public function __construct(private Request $request)
+    public function __construct(private ServerRequestInterface $request)
     {
     }
 
-    public function getQueryParams()
+    public function getQueryParams(): array
     {
         return $this->request->getQueryParams();
     }
 
-    public function get(string $key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
-        return $this->request->getQueryParam($key, $default);
+        return $this->request->getQueryParams()[$key] ?? $default;
     }
 
-    public function post(string $key, $default = null)
+    public function post(string $key, mixed $default = null): mixed
     {
-        return $this->request->getParsedBodyParam($key, $default);
+        $postParams = $this->request->getParsedBody();
+        if (is_array($postParams) && isset($postParams[$key])) {
+            return $postParams[$key];
+        }
+        if (is_object($postParams) && property_exists($postParams, $key)) {
+            return $postParams->$key;
+        }
+
+        return $default;
     }
 
-    public function getBody()
+    public function getBody(): StreamInterface
     {
         return $this->request->getBody();
     }
 
     public function getContentLength(): ?int
     {
-        return $this->request->getContentLength();
+        $header = $this->request->getHeader('Content-Length');
+
+        return $header ? (int)$header[0] : null;
     }
 }

@@ -2,7 +2,7 @@
 
 namespace XHGui\Test\Controller;
 
-use Slim\Http\Environment;
+use Slim\Psr7\Environment;
 use XHGui\Options\SearchOptions;
 use XHGui\Test\TestCase;
 
@@ -20,7 +20,7 @@ class RunTest extends TestCase
 
     public function testIndexEmpty(): void
     {
-        $this->runs->index($this->request);
+        $this->runs->index($this->request, $this->response);
         $result = $this->view->all();
 
         $this->assertEquals('Recent runs', $result['title']);
@@ -42,7 +42,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'sort=wt',
         ]);
 
-        $this->runs->index($this->request);
+        $this->runs->index($this->request, $this->response);
         $result = $this->view->all();
         $this->assertEquals('Longest wall time', $result['title']);
         $this->assertEquals('wt', $result['paging']['sort']);
@@ -56,7 +56,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'sort=cpu&direction=desc',
         ]);
 
-        $this->runs->index($this->request);
+        $this->runs->index($this->request, $this->response);
         $result = $this->view->all();
         $this->assertEquals('Most CPU time', $result['title']);
         $this->assertEquals('cpu', $result['paging']['sort']);
@@ -71,7 +71,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'sort=mu&direction=asc&url=index.php',
         ]);
 
-        $this->runs->index($this->request);
+        $this->runs->index($this->request, $this->response);
         $result = $this->view->all();
         $this->assertEquals('Highest memory use', $result['title']);
         $this->assertEquals('mu', $result['paging']['sort']);
@@ -90,7 +90,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'url=%2Ftasks',
         ]);
 
-        $this->runs->url($this->request);
+        $this->runs->url($this->request, $this->response);
 
         $result = $this->view->all();
         $this->assertEquals('url.view', $result['base_url']);
@@ -139,7 +139,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'id=aaaaaaaaaaaaaaaaaaaaaaaa',
         ]);
 
-        $this->runs->callgraph($this->request);
+        $this->runs->callgraph($this->request, $this->response);
         $result = $this->view->all();
         $this->assertArrayHasKey('profile', $result);
         $this->assertArrayHasKey('date_format', $result);
@@ -156,7 +156,8 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'id=aaaaaaaaaaaaaaaaaaaaaaaa',
         ]);
 
-        $result = $this->runs->callgraphData($this->request);
+        $response = $this->runs->callgraphData($this->request, $this->response);
+        $result = json_decode((string)$response->getBody(), true);
         $this->assertIsArray($result);
         $this->assertArrayHasKey('metric', $result);
         $this->assertArrayHasKey('total', $result);
@@ -181,7 +182,7 @@ class RunTest extends TestCase
         $result = $searcher->getAll(new SearchOptions());
         $count = count($result['results']);
 
-        $this->runs->deleteSubmit($request);
+        $this->runs->deleteSubmit($request, $this->response);
 
         $result = $searcher->getAll(new SearchOptions());
         $this->assertCount($count - 1, $result['results']);
@@ -201,7 +202,7 @@ class RunTest extends TestCase
         $result = $this->searcher->getAll(new SearchOptions());
         $this->assertGreaterThan(0, count($result['results']));
 
-        $this->runs->deleteAllSubmit();
+        $this->runs->deleteAllSubmit($this->response);
 
         $result = $this->searcher->getAll(new SearchOptions());
         $this->assertCount(0, $result['results']);
@@ -218,7 +219,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'id=aaaaaaaaaaaaaaaaaaaaaaad&filter=main*,strpos()',
         ]);
 
-        $this->runs->view($this->request);
+        $this->runs->view($this->request, $this->response);
         $result = $this->view->all();
 
         $this->assertCount(1, $result['profile']);
@@ -235,7 +236,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'id=aaaaaaaaaaaaaaaaaaaaaaad&filter=main*',
         ]);
 
-        $this->runs->view($this->request);
+        $this->runs->view($this->request, $this->response);
         $result = $this->view->all();
 
         $this->assertCount(2, $result['profile']);
@@ -252,7 +253,7 @@ class RunTest extends TestCase
             'QUERY_STRING' => 'id=aaaaaaaaaaaaaaaaaaaaaaad&filter=true',
         ]);
 
-        $this->runs->view($this->request);
+        $this->runs->view($this->request, $this->response);
         $result = $this->view->all();
 
         $this->assertCount(2, $result['profile']);
